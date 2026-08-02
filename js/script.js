@@ -40,7 +40,8 @@ const ICONS = {
   'x': '<path d="M6 6l12 12M18 6L6 18"/>',
   'arrow-up': '<path d="M12 19V5"/><path d="M6 11l6-6 6 6"/>',
   'arrow-right': '<path d="M5 12h14"/><path d="M13 6l6 6-6 6"/>',
-  'sparkles': '<path d="M12 3l1.6 4.9L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.1z"/><path d="M19 15l.6 1.9L21 18l-1.9.6L19 21l-.6-1.9L16 18l1.9-.6z"/>'
+  'sparkles': '<path d="M12 3l1.6 4.9L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.1z"/><path d="M19 15l.6 1.9L21 18l-1.9.6L19 21l-.6-1.9L16 18l1.9-.6z"/>',
+  'whatsapp': '<path d="M20 12a8 8 0 01-11.6 7.1L4 20l.9-4.2A8 8 0 1120 12z"/><path d="M8.8 8.3c.2-.4.4-.4.6-.4h.5c.2 0 .4 0 .5.4.2.4.6 1.5.7 1.6.1.2.1.3 0 .5-.1.2-.2.3-.3.4l-.4.4c-.1.2-.3.3-.1.6.2.4.7 1.1 1.5 1.8.9.8 1.7 1.1 1.9 1.2.2.1.4.1.5-.1l.5-.6c.2-.2.4-.3.6-.2l1.4.7c.2.1.3.2.4.3 0 .2 0 .7-.3 1.2-.3.5-1.3 1-1.9 1-.5 0-1.7-.2-3.4-1.6-2-1.7-3.1-3.8-3.3-4.1-.2-.3-.9-1.3-.9-2.4 0-1.1.6-1.7.8-1.9z" fill="currentColor" stroke="none"/>'
 };
 
 function renderIcons(){
@@ -150,17 +151,41 @@ function initToTop(){
   btn.addEventListener('click', ()=> window.scrollTo({ top:0, behavior:'smooth' }));
 }
 
-/* ---------------- Contact form (static demo) ---------------- */
+/* ---------------- Contact form → opens a pre-filled email ----------------
+   No backend / form service: this builds a mailto: link from the fields
+   and hands off to the visitor's own email app. They still have to hit
+   Send themselves — nothing is sent automatically from the site. */
 function initForm(){
   const form = document.getElementById('contactForm');
   if(!form) return;
   form.addEventListener('submit', (e)=>{
     e.preventDefault();
+    const name = document.getElementById('fname').value.trim();
+    const phone = document.getElementById('fphone').value.trim();
+    const email = document.getElementById('femail').value.trim();
+    const service = document.getElementById('fservice').value;
+    const msg = document.getElementById('fmsg').value.trim();
+
+    const subject = `Inspection request — ${service}`;
+    const body =
+`Name: ${name}
+Phone: ${phone}
+Email: ${email}
+Service needed: ${service}
+
+Message:
+${msg || '(no message added)'}`;
+
+    const mailtoLink = 'mailto:info.pestnation@gmail.com'
+      + '?subject=' + encodeURIComponent(subject)
+      + '&body=' + encodeURIComponent(body);
+
     const btn = form.querySelector('button[type="submit"]');
     const original = btn.textContent;
-    btn.textContent = 'Request received';
+    btn.textContent = 'Opening your email app…';
     btn.disabled = true;
-    setTimeout(()=>{ btn.textContent = original; btn.disabled = false; form.reset(); }, 2600);
+    window.location.href = mailtoLink;
+    setTimeout(()=>{ btn.textContent = original; btn.disabled = false; }, 2200);
   });
 }
 
